@@ -1,25 +1,34 @@
 # JavaWeb Travel Project · 旅行预订系统
 
+![Booking → Pending → Paid → Refunded](docs/flow.svg)
+
 这是一个可以在本地体验的旅行预订项目。用户可以查酒店、机票、火车票和景点，选择预订项，再从个人中心查看订单。项目重点是让一次预订从 Vue 页面走到 Spring Boot 接口，最终写入 MySQL。
 
 **第一次体验建议从酒店预订开始。** 在空的本地演示库启用下文的示例数据，登录后搜索酒店、查看房型并创建订单。先到用户中心确认订单，再尝试模拟支付并观察状态变化。演示数据不代表实时库存，模拟支付不会完成真实扣款。
 
 **技术栈：** Vue 3 · Spring Boot · MyBatis · MySQL
 
-## 系统架构概览
+## 用两笔订单看懂取消逻辑
+
+在 [本地演示环境](#本地运行) 中用同一个测试账号创建两笔订单。记录各自的订单号，然后分别走下面两条路径。图中展示的是预期的业务流程，付款与退款都只用于演示。
 
 ```mermaid
-flowchart LR
-  U["Vue 旅行预订界面"] --> A["Spring Boot Controller"]
-  A --> B["Service 业务逻辑"]
-  B --> C["MyBatis Mapper"]
-  C <--> D[("MySQL")]
-  B --> P["模拟支付 / 订单状态"]
-  P --> B
-  A --> U
+flowchart TD
+  A[Vue 提交订单] --> B[Spring Boot 绑定当前用户]
+  B --> C[MyBatis 写入 MySQL]
+  C --> D[Pending 待付款]
+  D -->|直接取消| E[Cancelled 已取消]
+  D -->|模拟付款| F[Paid 已付款]
+  F -->|取消| G[Refunded 已退款]
 ```
 
-以旅行查询、下单和订单状态流转为主要工程场景。模拟支付不是实际支付服务。
+| 观察点 | 操作和预期 |
+| --- | --- |
+| 订单 A | 待付款时调用 `POST /api/orders/{id}/cancel`，再查询该订单，预期状态为 `Cancelled`。 |
+| 订单 B | 先调用 `POST /api/orders/{id}/pay`，确认状态为 `Paid`，随后取消，预期状态为 `Refunded`。 |
+| 重复取消 | 对已取消或已退款的记录再次执行取消，服务应拒绝请求。刷新后核对状态是否保持。 |
+
+从浏览器的网络面板查看请求，用 `GET /api/orders/{id}` 对照页面显示。取消分支由 `OrderServiceV1.cancelOrder` 根据当前用户和订单状态决定。若看到退款状态，只表示本地记录已更新。
 
 ## 从一笔订单读懂代码
 
@@ -33,7 +42,6 @@ flowchart LR
 ## 本地运行
 
 先创建独立的 MySQL 数据库 `ctrip_db`，不要指向已有业务库。[初始化程序](ctrip_backend_0.1/src/main/java/top/potatohub/ctrip/backend/config/DatabaseInitializer.java) 会在启动时建表，示例数据由开关控制。前后端分别在两个终端从仓库根目录启动。
-
 
 后端需要 Java 8+ 和 MySQL。启动前至少配置以下环境变量：
 
@@ -85,7 +93,6 @@ npm run build
 - 用户资料接口只允许修改昵称和头像；邮箱、手机号、密码和权限需要独立验证流程。
 - 当前未提供公开的“忘记密码”接口；接入邮件或短信服务并实现一次性验证码后再启用。
 - 历史 SHA-512 密码会在用户成功登录时自动迁移到 BCrypt；完成迁移后应删除旧哈希兼容代码。
-
 
 ## 其他公开项目
 

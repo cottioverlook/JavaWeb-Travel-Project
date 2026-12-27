@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 280" width="1120" height="280" role="img" aria-labelledby="title desc">
+<title id="title">JavaWeb Travel</title><desc id="desc">Booking to Pending to Paid to Refunded</desc>
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff" opacity=".14"/></pattern></defs>
+<rect width="1120" height="280" fill="#0b192b" rx="20"/>
+<rect x="640" width="460" height="275" fill="url(#grid)"/>
+<g font-family="Arial, sans-serif" fill="#f3f8ff">
+<text x="52" y="51" font-size="18" letter-spacing="3" fill="#ffbd77">COTTI   /   02    BOOKING</text>
+<text x="48" y="124" font-size="62" font-weight="700" letter-spacing="-2">JavaWeb Travel</text>
+<text x="1065" y="51" font-size="18" fill="#b7c9dc" text-anchor="end">Spring Boot   /   Vue   /   MySQL</text>
+<g fill="none" stroke="#ffbd77" stroke-width="2"><path d="M744 132 Q850 18 988 132" stroke-dasharray="6 6"/><circle cx="744" cy="132" r="7"/><circle cx="988" cy="132" r="7"/><path d="M844 77l42-6-28 31 2-18z" fill="#ffbd77"/></g>
+<path d="M65 190H945" stroke="#55728b" stroke-width="2"/>
+<circle cx="65" cy="190" r="9" stroke="#ffbd77" stroke-width="3" fill="#0b192b"/><text x="52" y="243" font-size="25" font-weight="600">Booking</text>
+<circle cx="357" cy="190" r="9" stroke="#ffbd77" stroke-width="3" fill="#0b192b"/><text x="344" y="243" font-size="25" font-weight="600">Pending</text>
+<circle cx="649" cy="190" r="9" stroke="#ffbd77" stroke-width="3" fill="#0b192b"/><text x="636" y="243" font-size="25" font-weight="600">Paid</text>
+<circle cx="941" cy="190" r="9" stroke="#ffbd77" stroke-width="3" fill="#ffbd77"/><text x="928" y="243" font-size="25" font-weight="600">Refunded</text>
+</g></svg>
