@@ -19,7 +19,7 @@ public class AttractionServiceV1 implements AttractionService {
 
     @Override
     public List<Attraction> searchAttractions(String keyword, int page, int size) {
-        int offset = (page - 1) * size;
+        int offset = SearchParams.offset(page, size);
         return attractionMapper.searchAttractions(keyword, offset, size);
     }
 

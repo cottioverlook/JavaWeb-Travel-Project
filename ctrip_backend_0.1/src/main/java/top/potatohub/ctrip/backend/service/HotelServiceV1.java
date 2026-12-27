@@ -24,7 +24,7 @@ public class HotelServiceV1 implements HotelService {
                                        Integer rating,
                                        int page,
                                        int size) {
-        int offset = (page - 1) * size;
+        int offset = SearchParams.offset(page, size);
         return hotelMapper.getHotels(name_keyword, address_keyword, city_id, rating, offset, size);
     }
 
