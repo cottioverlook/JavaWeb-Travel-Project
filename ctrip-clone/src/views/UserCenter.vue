@@ -99,7 +99,13 @@
                 不可评价
               </el-button>
               
-              <!-- 已完成的机票/火车票：显示退票 -->
+              <el-button
+                v-if="order.type === 'hotel' && ['待支付', '已完成'].includes(order.status)"
+                type="danger" size="small" plain
+                @click="handleCancelOrder(order)"
+              >
+                {{ order.status === '待支付' ? '取消订单' : '申请退款' }}
+              </el-button>
               <el-button 
                 v-if="(order.type === 'train' || order.type === 'flight') && order.status === '已完成'"
                 type="danger" 
@@ -246,7 +252,7 @@ import { useRouter } from 'vue-router'
 import { UserFilled } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getProfile, updateProfile, updatePassword, logout } from '@/api/auth'
-import { getUserOrders } from '@/api/order'
+import { getUserOrders, cancelOrder } from '@/api/order'
 import { submitReview as apiSubmitReview, getReviewByOrder } from '@/api/review'
 
 const router = useRouter()
@@ -326,10 +332,10 @@ const mapStatus = (serverStatus) => {
 
 const handleCancelOrder = async (order) => {
   const isPaid = order.status === '已完成'
-  const actionText = isPaid ? '退票' : '取消订单'
+  const actionText = isPaid ? (order.type === 'hotel' ? '申请退款' : '退票') : '取消订单'
   
   ElMessageBox.confirm(
-    `确定要${actionText}吗？${isPaid ? '退款将原路返回。' : ''}`, 
+    `确定要${actionText}吗？${isPaid ? '演示退款仅更新订单状态，不涉及真实资金。' : ''}`, 
     actionText, 
     {
       confirmButtonText: '确定',

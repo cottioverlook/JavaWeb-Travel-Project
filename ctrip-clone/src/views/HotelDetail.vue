@@ -22,10 +22,10 @@
 
       <div class="gallery">
         <div class="main-img">
-          <img :src="hotelInfo.images[0]" alt="Main">
+          <img :src="hotelInfo.images[0]" alt="酒店示意图">
         </div>
         <div class="sub-imgs">
-          <img v-for="(img, index) in hotelInfo.images.slice(1)" :key="index" :src="img" alt="Sub">
+          <img v-for="(img, index) in hotelInfo.images.slice(1)" :key="index" :src="img" alt="酒店示意图">
         </div>
       </div>
 
@@ -116,9 +116,9 @@ onMounted(async () => {
           address: res.address,
           price: 300, // 暂无起价字段
           images: [
-            'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-            'https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=60',
-            'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=60'
+            '/demo-hotel/101.jpg',
+            '/demo-hotel/102.jpg',
+            '/demo-hotel/103.jpg'
           ]
         }
       }

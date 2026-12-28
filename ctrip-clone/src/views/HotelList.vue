@@ -51,7 +51,7 @@
 
         <div class="hotel-card" v-for="hotel in hotelList" :key="hotel.id">
           <div class="card-img">
-            <img :src="hotel.image" alt="hotel">
+            <img :src="hotel.image" alt="酒店示意图">
           </div>
           <div class="card-info">
             <div class="info-main">
@@ -115,7 +115,7 @@ const fetchHotels = async () => {
         comments: '1000+', // 暂时 mock 点评数
         tags: h.amenities ? h.amenities.split(',').slice(0, 3) : ['舒适', '便捷'],
         price: 300, // 后端暂时没有返回起价，mock 一个
-        image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60' // 默认图
+        image: '/demo-hotel/101.jpg' // 默认图
       }))
     }
   } catch (e) {

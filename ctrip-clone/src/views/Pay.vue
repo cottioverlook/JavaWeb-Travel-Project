@@ -3,7 +3,7 @@
     <div class="pay-box">
       <div class="pay-header">
         <h2>收银台</h2>
-        <p>订单提交成功，请尽快支付！</p>
+        <p>{{ orderId ? '订单已创建' : '请确认订单信息' }}</p>
       </div>
 
       <div class="order-info">
@@ -26,7 +26,7 @@
             @click="payType = 'wechat'"
           >
             <el-icon color="#09bb07" size="24"><ChatDotRound /></el-icon>
-            <span>微信支付</span>
+            <span>模拟支付</span>
           </div>
           <div 
             class="method-item" 
@@ -34,29 +34,22 @@
             @click="payType = 'alipay'"
           >
             <el-icon color="#1677ff" size="24"><Money /></el-icon>
-            <span>支付宝</span>
+            <span>支付宝演示</span>
           </div>
         </div>
       </div>
 
-      <div class="qrcode-section" v-if="payType === 'wechat'">
-        <div class="qrcode-box">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=PayMock" alt="Payment QR">
-          <div v-if="loading" class="loading-mask">
-            <el-icon class="is-loading" size="30" color="#fff"><Loading /></el-icon>
-            <p>正在支付...</p>
-          </div>
-        </div>
-        <p class="tip">请使用微信扫一扫</p>
-      </div>
-      
+      <p v-if="payType === 'wechat'" class="tip">仅更新演示订单状态，无需扫码，不会扣款。</p>
       <div class="alipay-section" v-else>
          <el-icon color="#1677ff" size="60"><Money /></el-icon>
-         <p class="tip">将跳转至支付宝收银台</p>
+         <p class="tip">将跳转至本地演示收银台</p>
       </div>
 
-      <el-button type="primary" size="large" class="pay-btn" @click="handlePay" :loading="loading">
-        {{ payType === 'alipay' ? '立即支付' : '我已完成支付' }}
+      <el-button type="primary" size="large" class="pay-btn" @click="handlePay(false)" :loading="loading">
+        {{ payType === 'alipay' ? '立即支付' : '确认模拟支付' }}
+      </el-button>
+      <el-button v-if="productId.startsWith('HOTEL_')" class="defer-btn" :disabled="loading" @click="handlePay(true)">
+        {{ orderId ? '查看待支付订单' : '仅创建订单，暂不支付' }}
       </el-button>
     </div>
   </div>
@@ -65,7 +58,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, Money, Loading } from '@element-plus/icons-vue'
+import { ChatDotRound, Money } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { createOrder, payOrder } from '@/api/order'
 
@@ -78,12 +71,6 @@ const payType = ref('wechat')
 const loading = ref(false)
 const orderId = ref(null)
 
-onMounted(() => {
-  // 从路由参数里获取金额和名字
-  price.value = route.query.price || 999
-  name.value = route.query.name || '携程旅行订单'
-})
-
 const productId = ref('')
 
 onMounted(() => {
@@ -93,7 +80,8 @@ onMounted(() => {
   productId.value = route.query.id || (name.value.includes('机票') ? 'FLIGHT_TEST' : 'HOTEL_TEST')
 })
 
-const handlePay = async () => {
+const handlePay = async (defer) => {
+  if (loading.value) return
   // Check if logged in
   const token = localStorage.getItem('token')
   if (!token) {
@@ -124,6 +112,12 @@ const handlePay = async () => {
       loading.value = false
       return
     }
+  }
+
+  if (defer) {
+    loading.value = false
+    await router.push('/user')
+    return
   }
 
   // 2. Proceed to Pay
@@ -221,26 +215,8 @@ const handlePay = async () => {
   color: #409eff;
 }
 
-.qrcode-section {
-  text-align: center;
-  margin-bottom: 30px;
-}
-.qrcode-box {
-  width: 150px;
-  height: 150px;
-  margin: 0 auto 10px;
-  position: relative;
-  border: 1px solid #eee; padding: 5px;
-}
-.qrcode-box img { width: 100%; height: 100%; }
-.loading-mask {
-  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.7);
-  color: #fff;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-}
-.tip { font-size: 12px; color: #999; }
-
+.defer-btn { width: 100%; margin: 12px 0 0; }
+.tip { text-align: center; margin: 26px 0; color: #526176; }
 .alipay-section {
   text-align: center;
   padding: 40px 0;
