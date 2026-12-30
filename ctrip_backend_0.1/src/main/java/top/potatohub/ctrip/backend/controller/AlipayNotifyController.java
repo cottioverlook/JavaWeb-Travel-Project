@@ -28,8 +28,8 @@ public class AlipayNotifyController {
         String tradeStatus = params.get("trade_status");
         String outTradeNo = params.get("out_trade_no");
 
-        if ("TRADE_SUCCESS".equals(tradeStatus)) {
-            orderService.updateStatus(outTradeNo, "Paid");
+        if ("TRADE_SUCCESS".equals(tradeStatus)
+                && orderService.confirmMockPayment(outTradeNo, params.get("total_amount"))) {
             return "success";
         }
 

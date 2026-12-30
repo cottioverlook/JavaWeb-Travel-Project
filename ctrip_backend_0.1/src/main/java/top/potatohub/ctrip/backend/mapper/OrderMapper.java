@@ -11,6 +11,6 @@ public interface OrderMapper {
     Order getOrderById(String id);
     Order getOrderByIdAndUserId(@Param("id") String id, @Param("userId") String userId);
     List<Order> getOrdersByUserId(String userId);
-    void updateOrderStatus(@Param("id") String id, @Param("status") String status);
-    int updateOrderStatusForUser(@Param("id") String id, @Param("userId") String userId, @Param("status") String status);
+    int updateOrderStatusForUser(@Param("id") String id, @Param("userId") String userId,
+                                 @Param("expected") String expected, @Param("status") String status);
 }

@@ -25,6 +25,7 @@ export default defineConfig({
         changeOrigin: true,
         // rewrite: (path) => path.replace(/^\/api/, '') // 如果后端本身就有 /api 前缀则不需要 rewrite，我们的后端 AuthController 是 /auth，UserController 是 /api，需要注意区分
       },
+      '/alipay': { target: 'http://localhost:8080', changeOrigin: true },
       '/auth': {
         target: 'http://localhost:8080',
         changeOrigin: true

@@ -91,7 +91,7 @@
 
 <script setup>
 import { CaretBottom } from '@element-plus/icons-vue'
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { searchTrains, getTrainSeats } from '@/api/train'
 import { ElMessage } from 'element-plus'
@@ -99,6 +99,9 @@ import { ElMessage } from 'element-plus'
 const router = useRouter()
 const route = useRoute()
 const list = ref([])
+const formatTime = value => new Date(value).toLocaleTimeString('en-GB', {
+  timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit'
+})
 const loading = ref(false)
 const filters = ref({
   type: [],
@@ -183,9 +186,9 @@ const fetchTrains = async () => {
       const trainList = res.map(t => ({
         id: t.id,
         code: t.trainNumber, // Backend uses trainNumber
-        depTime: t.departureTime ? t.departureTime.substring(11, 16) : '00:00',
+        depTime: t.departureTime ? formatTime(t.departureTime) : '00:00',
         depStation: t.departureStation,
-        arrTime: t.arrivalTime ? t.arrivalTime.substring(11, 16) : '00:00',
+        arrTime: t.arrivalTime ? formatTime(t.arrivalTime) : '00:00',
         arrStation: t.arrivalStation,
         duration: calculateDuration(t.departureTime, t.arrivalTime),
         seats: []
@@ -245,7 +248,8 @@ const handleBook = (item, seat) => {
     query: {
       price: seat.price,
       name: `${item.code}次 ${item.depStation}-${item.arrStation} ${seat.type}`,
-      id: `TRAIN_${item.id}_${seat.id}`
+      // The seat UUID already identifies its train and fits product_id VARCHAR(64).
+      id: `TRAIN_${seat.id}`
     }
   })
 }

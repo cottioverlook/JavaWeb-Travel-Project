@@ -79,7 +79,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { CaretBottom, Right } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getFlights, getFlightCabins } from '@/api/flight'
@@ -88,7 +88,28 @@ import { ElMessage } from 'element-plus'
 const router = useRouter()
 const route = useRoute()
 const list = ref([])
+const formatTime = value => new Date(value).toLocaleTimeString('en-GB', {
+  timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit'
+})
 const loading = ref(false)
+const filters = ref({ time: [], airline: [] })
+const sortBy = ref('')
+const handleSort = type => { sortBy.value = type }
+const airlineOptions = computed(() => [...new Set(list.value.map(item => item.airline))])
+const filteredList = computed(() => {
+  const { time, airline } = filters.value
+  const flights = list.value.filter(item => {
+    const hour = Number(item.depTime.slice(0, 2))
+    const period = hour < 6 ? '' : hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'
+    return (!time.length || time.includes(period)) && (!airline.length || airline.includes(item.airline))
+  })
+  if (sortBy.value === 'time') flights.sort((a, b) => a.depTime.localeCompare(b.depTime))
+  if (sortBy.value === 'price') {
+    const fare = item => Number.isFinite(item.price) ? item.price : Infinity
+    flights.sort((a, b) => fare(a) - fare(b))
+  }
+  return flights
+})
 
 onMounted(() => {
   fetchFlights()
@@ -117,9 +138,9 @@ const fetchFlights = async () => {
         id: f.id,
         airline: f.airline,
         flightNo: f.number,
-        depTime: f.departureTime ? f.departureTime.substring(11, 16) : '00:00',
+        depTime: f.departureTime ? formatTime(f.departureTime) : '00:00',
         depAirport: f.departureAirport,
-        arrTime: f.arrivalTime ? f.arrivalTime.substring(11, 16) : '00:00',
+        arrTime: f.arrivalTime ? formatTime(f.arrivalTime) : '00:00',
         arrAirport: f.arrivalAirport,
         duration: calculateDuration(f.departureTime, f.arrivalTime),
         price: 'Checking...', // 初始状态
@@ -129,7 +150,7 @@ const fetchFlights = async () => {
       list.value = flightList
 
       // 并行获取价格（获取每个航班的舱位信息）
-      flightList.forEach(async (flight) => {
+      list.value.forEach(async (flight) => {
         try {
           const cabins = await getFlightCabins(flight.id)
           if (cabins && cabins.length > 0) {

@@ -1,5 +1,6 @@
 package top.potatohub.ctrip.backend.controller;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,17 +35,8 @@ public class AlipayController {
                     HttpServletResponse response) throws IOException {
         requireMockPaymentEnabled();
         
-        String bizContent = String.format("{\"out_trade_no\":\"%s\", \"total_amount\":\"%s\", \"subject\":\"%s\", \"product_code\":\"FAST_INSTANT_TRADE_PAY\"}",
-                outTradeNo, totalAmount, subject);
-        
-        // Return URL: where the browser is redirected after payment
-        String returnUrl = "http://localhost:5173/user?payment=success"; 
-        
-        // Notify URL: where the backend receives async notification
-        String notifyUrl = "http://localhost:8080/alipay/notify"; 
+        String form = PseudoAlipayApi.alipayTradePagePay(outTradeNo, totalAmount);
 
-        String form = PseudoAlipayApi.alipayTradePagePay(bizContent, returnUrl, notifyUrl);
-        
         response.setContentType("text/html;charset=UTF-8");
         response.getWriter().write(form);
         response.getWriter().flush();
@@ -54,18 +46,14 @@ public class AlipayController {
     @PostMapping("/callback")
     public void callback(@RequestParam("out_trade_no") String outTradeNo,
                          @RequestParam("total_amount") String totalAmount,
-                         @RequestParam(value = "notify_url", required = false) String notifyUrl,
-                         @RequestParam(value = "return_url", required = false) String returnUrl,
-                         HttpServletResponse response) throws IOException {
+                         HttpServletRequest request, HttpServletResponse response) {
         requireMockPaymentEnabled();
-        
-        // Update order status to 'Paid'
-        orderService.updateStatus(outTradeNo, "Paid");
-
-        // Process the callback using PseudoAlipayApi logic
-        String redirectUrl = PseudoAlipayApi.callback(outTradeNo, totalAmount, notifyUrl, returnUrl);
-        
-        // Redirect the user to the return URL (which is the frontend URL)
-        response.sendRedirect(redirectUrl);
+        if (!orderService.confirmMockPayment(outTradeNo, totalAmount)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Order or amount no longer valid");
+        }
+        PseudoAlipayApi.notifyLocal(outTradeNo, totalAmount, request.getLocalPort());
+        // Keep the browser on its original Vite origin, including non-default ports.
+        response.setStatus(HttpStatus.SEE_OTHER.value());
+        response.setHeader("Location", "/user?payment=success");
     }
 }

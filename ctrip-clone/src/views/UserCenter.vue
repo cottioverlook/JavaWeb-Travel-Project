@@ -100,7 +100,8 @@
               </el-button>
               
               <el-button
-                v-if="order.type === 'hotel' && ['待支付', '已完成'].includes(order.status)"
+                v-if="(order.type === 'hotel' && ['待支付', '已完成'].includes(order.status)) ||
+                      (['train', 'flight'].includes(order.type) && order.status === '待支付')"
                 type="danger" size="small" plain
                 @click="handleCancelOrder(order)"
               >

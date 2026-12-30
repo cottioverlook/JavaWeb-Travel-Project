@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import top.potatohub.ctrip.backend.entities.Order;
 import top.potatohub.ctrip.backend.mapper.OrderMapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,12 +17,8 @@ public class OrderServiceV1 implements OrderService {
 
     @Override
     public Order createOrder(Order order) {
-        if (order.getId() == null) {
-            order.setId(UUID.randomUUID().toString());
-        }
-        if (order.getStatus() == null) {
-            order.setStatus("Pending");
-        }
+        order.setId(UUID.randomUUID().toString());
+        order.setStatus("Pending");
         orderMapper.createOrder(order);
         return order;
     }
@@ -37,13 +34,27 @@ public class OrderServiceV1 implements OrderService {
     }
 
     @Override
-    public void updateStatus(String id, String status) {
-        orderMapper.updateOrderStatus(id, status);
+    public boolean confirmMockPayment(String id, String amount) {
+        if (id == null || amount == null) return false;
+        Order order = orderMapper.getOrderById(id);
+        if (order == null || order.getAmount() == null || order.getAmount().signum() <= 0) return false;
+        try {
+            if (order.getAmount().compareTo(new BigDecimal(amount)) != 0) return false;
+        } catch (NumberFormatException invalidAmount) {
+            return false;
+        }
+        // A duplicate success notification is harmless, even if two callbacks race.
+        if ("Paid".equals(order.getStatus())) return true;
+        if (!"Pending".equals(order.getStatus())) return false;
+        if (updateStatusForUser(id, order.getUserId(), "Paid")) return true;
+        Order current = orderMapper.getOrderById(id);
+        return current != null && "Paid".equals(current.getStatus());
     }
 
     @Override
     public boolean updateStatusForUser(String id, String userId, String status) {
-        return orderMapper.updateOrderStatusForUser(id, userId, status) == 1;
+        String expected = "Refunded".equals(status) ? "Paid" : "Pending";
+        return orderMapper.updateOrderStatusForUser(id, userId, expected, status) == 1;
     }
 
     @Override
@@ -54,13 +65,10 @@ public class OrderServiceV1 implements OrderService {
         }
         
         String status = order.getStatus();
-        if ("Pending".equals(status)) {
-            orderMapper.updateOrderStatusForUser(id, userId, "Cancelled");
-        } else if ("Paid".equals(status)) {
-            // Mock refund logic
-            orderMapper.updateOrderStatusForUser(id, userId, "Refunded");
-        } else {
-            throw new RuntimeException("Cannot cancel order with status: " + status);
+        if ("Pending".equals(status) || "Paid".equals(status)) {
+            String next = "Paid".equals(status) ? "Refunded" : "Cancelled";
+            if (updateStatusForUser(id, userId, next)) return;
         }
+        throw new RuntimeException("Cannot cancel order with status: " + status);
     }
 }

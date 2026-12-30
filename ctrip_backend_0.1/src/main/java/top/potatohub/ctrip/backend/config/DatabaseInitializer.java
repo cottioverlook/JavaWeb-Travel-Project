@@ -454,8 +454,8 @@ public class DatabaseInitializer implements CommandLineRunner {
         
         String trainId = UUID.randomUUID().toString();
         
-        jdbcTemplate.update("INSERT INTO tb_trains (id, train_number, departure_station_id, arrival_station_id, departure_time, arrival_time, status) VALUES (?, ?, ?, ?, ?, DATE_ADD(?, INTERVAL ? HOUR), 'Scheduled')",
-                trainId, trainNo, fromId, toId, depDate, depDate, 1 + r.nextInt(5));
+        jdbcTemplate.update("INSERT INTO tb_trains (id, train_number, departure_station_id, arrival_station_id, departure_station, arrival_station, departure_time, arrival_time, status) VALUES (?, ?, ?, ?, ?, ?, ?, DATE_ADD(?, INTERVAL ? HOUR), 'Scheduled')",
+                trainId, trainNo, fromId, toId, fromName, toName, depDate, depDate, 1 + r.nextInt(5));
 
         jdbcTemplate.update("INSERT INTO tb_train_seats (id, train_id, type, price, available_seats) VALUES (?, ?, ?, ?, ?)",
                 UUID.randomUUID().toString(), trainId, "二等座", new BigDecimal(200 + r.nextInt(500)), 500);

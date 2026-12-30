@@ -48,7 +48,7 @@
       <el-button type="primary" size="large" class="pay-btn" @click="handlePay(false)" :loading="loading">
         {{ payType === 'alipay' ? '立即支付' : '确认模拟支付' }}
       </el-button>
-      <el-button v-if="productId.startsWith('HOTEL_')" class="defer-btn" :disabled="loading" @click="handlePay(true)">
+      <el-button v-if="/^(HOTEL|TRAIN|FLIGHT)_/.test(productId)" class="defer-btn" :disabled="loading" @click="handlePay(true)">
         {{ orderId ? '查看待支付订单' : '仅创建订单，暂不支付' }}
       </el-button>
     </div>
@@ -123,11 +123,10 @@ const handlePay = async (defer) => {
   // 2. Proceed to Pay
   if (payType.value === 'alipay') {
     loading.value = true
-    const outTradeNo = orderId.value
-    const subject = name.value
-    const totalAmount = price.value
-    // Use absolute URL for backend redirect
-    window.location.href = `http://localhost:8080/alipay/pay?outTradeNo=${outTradeNo}&subject=${subject}&totalAmount=${totalAmount}`
+    const params = new URLSearchParams({
+      outTradeNo: orderId.value, subject: name.value, totalAmount: price.value
+    })
+    window.location.href = '/alipay/pay?' + params
     return
   }
 

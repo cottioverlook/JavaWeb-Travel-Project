@@ -44,7 +44,9 @@ public class OrderController {
     public Result<String> payOrder(@PathVariable String id, HttpServletRequest request) {
         String userId = (String) request.getAttribute("userId");
         if (!orderService.updateStatusForUser(id, userId, "Paid")) {
-            return Result.error(404, "Order not found");
+            return orderService.getOrder(id, userId) == null
+                    ? Result.error(404, "Order not found")
+                    : Result.error(409, "Only pending orders can be paid");
         }
         return Result.success("Payment successful");
     }
