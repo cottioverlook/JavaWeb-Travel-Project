@@ -52,7 +52,7 @@ flowchart TD
 | --- | --- |
 | 页面如何发起请求 | [Vue 页面](ctrip-clone/src/views/) 和 [订单 API](ctrip-clone/src/api/order.js) |
 | 后端如何接收订单 | [OrderController](ctrip_backend_0.1/src/main/java/top/potatohub/ctrip/backend/controller/OrderController.java) |
-| 订单如何生成编号、设置初始状态 | [OrderServiceV1](ctrip_backend_0.1/src/main/java/top/potatohub/ctrip/backend/service/OrderServiceV1.java) 在字段缺省时生成 UUID 并设为 `Pending` |
+| 订单如何生成编号、设置初始状态 | [OrderServiceV1](ctrip_backend_0.1/src/main/java/top/potatohub/ctrip/backend/service/OrderServiceV1.java) 在创建订单时统一生成新的 UUID 作为订单编号，并将初始状态设为 `Pending` |
 | 怎样查询当前用户的订单 | [OrderMapper](ctrip_backend_0.1/src/main/java/top/potatohub/ctrip/backend/mapper/OrderMapper.java) 提供按用户和订单编号查询的入口 |
 
 ## 本地运行
@@ -82,7 +82,7 @@ cd ctrip_backend_0.1
 .\mvnw.cmd spring-boot:run
 ```
 
-前端需要 Node.js 20.19+：
+按锁文件中 Vite 的要求，前端使用 Node.js 20.19.0 及以上的 20.x 版本，或 22.12.0 及以上版本。
 
 ```powershell
 cd ctrip-clone
